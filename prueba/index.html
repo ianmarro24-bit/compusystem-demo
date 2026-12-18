@@ -81,7 +81,7 @@
 
       <nav class="nav__links" aria-label="Secciones">
         <a href="#que-vendemos">Qué vendemos</a>
-        <a href="#testimonios">Clientes</a>
+        <!-- APAGADO DE MOMENTO: <a href="#testimonios">Clientes</a> -->
         <a href="#soluciones">Soluciones</a>
         <a href="#preguntas">Preguntas</a>
         <a href="#contacto">Contacto</a>
@@ -101,7 +101,7 @@
           <div class="menu__in">
             <nav aria-label="Secciones (menú del teléfono)">
               <a href="#que-vendemos">Qué vendemos</a>
-              <a href="#testimonios">Clientes</a>
+              <!-- APAGADO DE MOMENTO: <a href="#testimonios">Clientes</a> -->
               <a href="#soluciones">Soluciones</a>
               <a href="#preguntas">Preguntas</a>
               <a href="#contacto">Contacto</a>
@@ -208,6 +208,10 @@
              licencias digitales, tintas y tóneres, equipos reconstruidos (venían en el sitio anterior). -->
       </div>
 
+      <!-- APAGADO DE MOMENTO (2026-12-18, por pedido del cliente): la pasarela de marcas.
+           Lo que va dentro de <template> no se muestra ni se descarga. Para volver a prenderla,
+           borra la línea <template data-apagado="marcas"> y su </template>. -->
+      <template data-apagado="marcas">
       <h3 class="marcas__t wrap">Marcas que manejamos</h3>
       <!-- Pasarela de marcas: misma cinta que la de clientes; las pistas se repiten para que no tenga corte -->
       <div class="cinta cinta--marcas">
@@ -236,6 +240,7 @@
           <li><img src="assets/img/logos/marca-hpe-tinta.png" alt="" width="494" height="141" style="--h:28px"></li>
         </ul>
       </div>
+      </template>
 
       <div class="wrap">
         <p class="more">¿No ves lo que buscas? <a class="link" href="#contacto">Pídelo aquí</a></p>
@@ -269,6 +274,11 @@
          Solo va la pasarela de logos, con todos (incluido gobierno). Los casos con nombre
          (Honda, Hermosillo, SAGARPA, UABC) se quitaron por pedido del cliente: no quiere que la
          competencia vea qué le vende a quién; eso lo deja para sus presentaciones. -->
+    <!-- APAGADO DE MOMENTO (2026-12-18, por pedido del cliente): toda la sección "Ya trabajan con
+         nosotros" y su enlace "Clientes" del menú (arriba, en los dos menús). Para volver a prenderla,
+         borra la línea <template data-apagado="clientes"> y su </template>, y quita el comentario
+         de los dos enlaces. -->
+    <template data-apagado="clientes">
     <section class="sec sec--clients" id="testimonios" aria-labelledby="t-testimonios">
       <div class="wrap">
         <h2 class="h2" id="t-testimonios">Ya trabajan con nosotros</h2>
@@ -307,6 +317,7 @@
       </div>
 
     </section>
+    </template>
 
     <!-- ============ 5 · PROBLEMA ============ -->
     <section class="sec sec--soft" id="problema" aria-labelledby="t-problema">
