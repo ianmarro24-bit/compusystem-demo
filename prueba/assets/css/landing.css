@@ -575,8 +575,13 @@ html:not(.js) .nav__toggle { display: none; }
 
 /* Pasarela de marcas: puro logo, la misma cinta que la de clientes */
 .marcas__t { margin-top: 56px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.cinta--marcas { --g: 88px; margin-top: 16px; }
-@media (max-width: 699px) { .cinta--marcas { --g: 56px; margin-top: 12px; } }
+/* Las marcas van más grandes que los clientes: --k multiplica el alto de cada logo. */
+.cinta--marcas { --g: 96px; --k: 1.4; margin-top: 16px; }
+.cinta--marcas .cinta__pista li { height: 100px; }
+@media (max-width: 699px) {
+  .cinta--marcas { --g: 56px; --k: 1.15; margin-top: 12px; }
+  .cinta--marcas .cinta__pista li { height: 80px; }
+}
 
 /* ---------- 5b · Autoridad ---------- */
 .proof { display: grid; gap: 40px; align-items: center; }
