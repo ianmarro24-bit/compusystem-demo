@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/landing.css?v=22">
+  <link rel="stylesheet" href="assets/css/landing.css?v=24">
 
   <!-- Marca que hay JavaScript (apariciones al bajar, menú, barra de WhatsApp).
        Si el archivo no llega a cargar, se quita la marca y todo queda visible. -->
@@ -414,27 +414,50 @@
     </section>
 
     <!-- ============ 9 · CONTACTO ============
-         El formulario filtra antes del contacto: pide empresa y tamaño para que quede claro que se
-         atiende a empresas. No guarda nada ni lo manda a un servidor: arma el mensaje y abre WhatsApp
-         (assets/js/landing.js). El correo viaja dentro de ese mensaje; la automatización por correo
-         está pendiente de conectar. Pendiente también: aviso de privacidad. -->
+         El formulario filtra antes del contacto: pregunta qué necesitan y el tamaño de la empresa
+         para que quede claro que se atiende a empresas. Empresa y ciudad son opcionales; el correo no.
+         No guarda nada ni lo manda a un servidor: arma el mensaje y abre WhatsApp (assets/js/landing.js).
+         El correo viaja dentro de ese mensaje; la automatización por correo está pendiente de conectar.
+         Pendiente también: aviso de privacidad. -->
     <section class="sec sec--soft" id="contacto" aria-labelledby="t-contacto">
       <div class="wrap contact">
         <div class="contact__main">
           <img class="contact__logo" src="assets/img/logo-compusystem-tinta.png" alt="Compusystem" width="1262" height="587" loading="lazy">
           <h2 class="h2 h2--xl" id="t-contacto">Cuéntanos de tu empresa</h2>
-          <p class="lead">Atendemos a empresas, no a particulares. Con estos datos un asesor te cotiza por WhatsApp.</p>
+          <p class="lead">Atendemos a empresas, no a particulares. Son cuatro preguntas y un asesor te cotiza por WhatsApp.</p>
 
+          <!-- Formulario por pasos: 1) qué necesitas, 2) empleados, 3) empresa y ciudad (opcionales),
+               4) correo. landing.js muestra un paso a la vez; al final arma el mensaje y abre WhatsApp. -->
           <form class="form" id="form-empresa" action="#contacto" novalidate>
-            <div class="campo">
-              <label for="f-empresa">Nombre de la empresa</label>
-              <input id="f-empresa" name="empresa" type="text" autocomplete="organization" required>
+            <div class="form__avance">
+              <p class="form__cuenta" id="form-cuenta" aria-live="polite">Paso 1 de 4</p>
+              <div class="form__barra" aria-hidden="true"><span></span></div>
             </div>
 
-            <fieldset class="campo campo--ops">
-              <legend>¿Cuántos empleados tiene?</legend>
+            <fieldset class="paso" data-paso="necesita">
+              <legend tabindex="-1">¿Qué necesitas?</legend>
+              <p class="paso__nota">Puedes elegir varias.</p>
               <div class="ops">
-                <label class="op"><input type="radio" name="empleados" value="Menos de 50" required><span>Menos de 50</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Laptops y computadoras"><span>Laptops y computadoras</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Servidores"><span>Servidores</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Switches de red"><span>Switches de red</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Cámaras y grabadores"><span>Cámaras y grabadores</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Monitores y pantallas"><span>Monitores y pantallas</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Impresoras, tintas y tóners"><span>Impresoras, tintas y tóners</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Arrendamiento de equipo"><span>Arrendamiento de equipo</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Recuperación de archivos"><span>Recuperación de archivos</span></label>
+                <label class="op"><input type="checkbox" name="necesita" value="Otro"><span>Otro</span></label>
+              </div>
+              <div class="campo paso__otro" hidden>
+                <label for="f-otro">¿Qué buscas?</label>
+                <input id="f-otro" name="otro" type="text" autocomplete="off">
+              </div>
+            </fieldset>
+
+            <fieldset class="paso" data-paso="empleados" hidden>
+              <legend tabindex="-1">¿Cuántos empleados tiene tu empresa?</legend>
+              <div class="ops">
+                <label class="op"><input type="radio" name="empleados" value="Menos de 50"><span>Menos de 50</span></label>
                 <label class="op"><input type="radio" name="empleados" value="50 a 199"><span>50 a 199</span></label>
                 <label class="op"><input type="radio" name="empleados" value="200 a 799"><span>200 a 799</span></label>
                 <label class="op"><input type="radio" name="empleados" value="800 a 1,000"><span>800 a 1,000</span></label>
@@ -442,28 +465,40 @@
               </div>
             </fieldset>
 
-            <div class="campo">
-              <label for="f-necesita">¿Qué equipo necesitas y cuántas piezas?</label>
-              <textarea id="f-necesita" name="necesita" rows="2" required></textarea>
-            </div>
-
-            <div class="form__dos">
-              <div class="campo">
-                <label for="f-ciudad">Ciudad</label>
-                <input id="f-ciudad" name="ciudad" type="text" autocomplete="address-level2" required>
+            <fieldset class="paso" data-paso="empresa" hidden>
+              <legend tabindex="-1">¿De qué empresa nos escribes?</legend>
+              <p class="paso__nota">Es opcional.</p>
+              <div class="paso__in">
+                <div class="campo">
+                  <label for="f-empresa">Nombre de la empresa</label>
+                  <input id="f-empresa" name="empresa" type="text" autocomplete="organization">
+                </div>
+                <div class="campo">
+                  <label for="f-ciudad">Ciudad</label>
+                  <input id="f-ciudad" name="ciudad" type="text" autocomplete="address-level2">
+                </div>
               </div>
+            </fieldset>
+
+            <fieldset class="paso" data-paso="correo" hidden>
+              <legend tabindex="-1">¿A qué correo te escribimos?</legend>
               <div class="campo">
                 <label for="f-correo">Correo de trabajo</label>
                 <input id="f-correo" name="correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required>
               </div>
-            </div>
+            </fieldset>
 
             <p class="form__aviso" id="form-aviso" role="alert" hidden></p>
+            <p class="form__listo" id="form-listo" role="status" hidden>Se abrió WhatsApp con tu mensaje. Solo falta enviarlo.</p>
 
-            <button class="btn btn--wa btn--xl" type="submit">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
-              Enviar por WhatsApp
-            </button>
+            <div class="form__nav">
+              <button class="btn btn--wa btn--xl form__sig" type="submit">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" hidden><use href="#i-wa"/></svg>
+                <span>Siguiente</span>
+              </button>
+              <button class="form__liga form__omitir" type="button" hidden>Prefiero no decirlo</button>
+              <button class="form__liga form__atras" type="button" hidden>Atrás</button>
+            </div>
           </form>
           <p class="lead form__sinjs"><a class="link" href="https://wa.me/526862141824?text=Hola%2C%20vi%20su%20p%C3%A1gina%20y%20quiero%20cotizar%20para%20mi%20empresa." target="_blank" rel="noopener">Abrir WhatsApp</a></p>
         </div>
@@ -523,8 +558,8 @@
 
   <div class="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/landing.js?v=22" defer></script>
-  <script src="assets/js/formas.js?v=22" defer></script>
-  <script src="assets/js/figura.js?v=22" defer></script>
+  <script src="assets/js/landing.js?v=24" defer></script>
+  <script src="assets/js/formas.js?v=24" defer></script>
+  <script src="assets/js/figura.js?v=24" defer></script>
 </body>
 </html>

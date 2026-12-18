@@ -7,7 +7,10 @@
 
   window.__landing = true;
 
+  // Si este archivo tardó más de 2.5 s, index.html ya quitó la marca «js»: se vuelve a poner,
+  // porque sin ella el formulario por pasos queda escondido aunque sí funcione.
   var root = document.documentElement;
+  root.classList.add('js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var hayIO = 'IntersectionObserver' in window;
   var cada = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
@@ -494,72 +497,135 @@
     })();
   });
 
-  /* ---------- Formulario de empresa ----------
-     No manda nada a un servidor: revisa los campos, arma el mensaje y abre WhatsApp con el
-     texto ya escrito. Si falta algo, lo dice y lleva el cursor al primer campo pendiente. */
+  /* ---------- Formulario de empresa, por pasos ----------
+     Cuatro pasos: qué necesitas, empleados, empresa y ciudad (opcionales) y correo. Se ve uno
+     a la vez. No manda nada a un servidor: al final arma el mensaje y abre WhatsApp con el
+     texto ya escrito. Si a un paso le falta algo, lo dice y no avanza. */
   var WA = 'https://wa.me/526862141824?text=';
   var form = document.getElementById('form-empresa');
   if (form) {
+    var pasos = Array.prototype.slice.call(form.querySelectorAll('.paso'));
     var avisoForm = document.getElementById('form-aviso');
-    var grupo = form.querySelector('.campo--ops');
-    var campos = [
-      { el: form.elements.empresa, falta: 'el nombre de la empresa' },
-      { el: null, falta: 'cuántos empleados tiene' },
-      { el: form.elements.necesita, falta: 'qué equipo necesitas' },
-      { el: form.elements.ciudad, falta: 'la ciudad' },
-      { el: form.elements.correo, falta: 'un correo válido' }
-    ];
-    var empleados = function () {
-      var r = form.querySelector('input[name="empleados"]:checked');
-      return r ? r.value : '';
-    };
-    var esCorreo = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); };
-    var quitaMarca = function (e) {
-      var c = e.target;
-      if (c.name === 'empleados') grupo.classList.remove('is-mal');
-      else if (c.classList) { c.classList.remove('is-mal'); c.removeAttribute('aria-invalid'); }
-      avisoForm.hidden = true;
-    };
-    form.addEventListener('input', quitaMarca);
-    form.addEventListener('change', quitaMarca);
+    var listo = document.getElementById('form-listo');
+    var cuenta = document.getElementById('form-cuenta');
+    var avance = form.querySelector('.form__barra span');
+    var atras = form.querySelector('.form__atras');
+    var omitir = form.querySelector('.form__omitir');
+    var sig = form.querySelector('.form__sig');
+    var sigTexto = sig.querySelector('span');
+    var sigIcono = sig.querySelector('.ico');
+    var otro = form.querySelector('input[name="necesita"][value="Otro"]');
+    var cajaOtro = form.querySelector('.paso__otro');
+    var actual = 0;
+    var SIN_DATO = 'Prefiero no decirlo';
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var faltan = [], primero = null;
-      campos.forEach(function (c) {
-        var mal;
-        if (!c.el) {
-          mal = !empleados();
-          grupo.classList.toggle('is-mal', mal);
-          if (mal && !primero) primero = form.querySelector('input[name="empleados"]');
-        } else {
-          var v = c.el.value.trim();
-          mal = !v || (c.el.type === 'email' && !esCorreo(v));
-          c.el.classList.toggle('is-mal', mal);
-          if (mal) c.el.setAttribute('aria-invalid', 'true'); else c.el.removeAttribute('aria-invalid');
-          if (mal && !primero) primero = c.el;
-        }
-        if (mal) faltan.push(c.falta);
-      });
-      if (faltan.length) {
-        avisoForm.textContent = 'Falta ' + (faltan.length > 1 ? faltan.slice(0, -1).join(', ') + ' y ' + faltan[faltan.length - 1] : faltan[0]) + '.';
-        avisoForm.hidden = false;
-        primero.focus();
-        return;
+    var marcados = function (nombre) {
+      return Array.prototype.map.call(form.querySelectorAll('input[name="' + nombre + '"]:checked'), function (c) { return c.value; });
+    };
+    var valor = function (nombre) { return form.elements[nombre].value.trim(); };
+    var esCorreo = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); };
+
+    // Devuelve qué le falta al paso (texto y a dónde llevar el cursor), o null si está completo.
+    var falta = function (paso) {
+      var cual = paso.getAttribute('data-paso');
+      if (cual === 'necesita') {
+        if (!marcados('necesita').length) return { texto: 'Elige al menos una opción.', foco: paso.querySelector('input'), grupo: true };
+        if (otro.checked && !valor('otro')) return { texto: 'Escribe qué buscas.', foco: form.elements.otro };
+      } else if (cual === 'empleados') {
+        if (!marcados('empleados').length) return { texto: 'Elige cuántos empleados tiene.', foco: paso.querySelector('input'), grupo: true };
+      } else if (cual === 'correo') {
+        if (!esCorreo(valor('correo'))) return { texto: 'Escribe un correo válido.', foco: form.elements.correo };
       }
+      return null;
+    };
+
+    var limpia = function () {
       avisoForm.hidden = true;
+      listo.hidden = true;
+      pasos.forEach(function (p) { p.classList.remove('is-mal'); });
+      Array.prototype.forEach.call(form.querySelectorAll('.is-mal'), function (c) { c.classList.remove('is-mal'); c.removeAttribute('aria-invalid'); });
+    };
+
+    // dir: 1 avanza, -1 regresa, 0 es el arranque (sin animación ni mover el foco)
+    var muestra = function (i, dir) {
+      actual = i;
+      limpia();
+      pasos.forEach(function (p, k) {
+        p.hidden = k !== i;
+        p.classList.remove('is-entra', 'is-vuelve');
+      });
+      var paso = pasos[i];
+      var ultimo = i === pasos.length - 1;
+      cuenta.textContent = 'Paso ' + (i + 1) + ' de ' + pasos.length;
+      avance.style.transform = 'scaleX(' + ((i + 1) / pasos.length) + ')';
+      atras.hidden = i === 0;
+      omitir.hidden = paso.getAttribute('data-paso') !== 'empresa';
+      sigTexto.textContent = ultimo ? 'Enviar por WhatsApp' : 'Siguiente';
+      if (ultimo) sigIcono.removeAttribute('hidden'); else sigIcono.setAttribute('hidden', '');
+      if (!dir) return;
+      void paso.offsetWidth;
+      paso.classList.add(dir > 0 ? 'is-entra' : 'is-vuelve');
+      // El foco va a la pregunta, no al campo, para no abrir el teclado antes de tiempo
+      var pregunta = paso.querySelector('legend');
+      if (pregunta) pregunta.focus({ preventScroll: true });
+      var cab = document.querySelector('header');
+      var techo = cab ? cab.getBoundingClientRect().bottom : 0;
+      // Si el paso nuevo no cabe a la vista, la página se acomoda para que empiece bajo el encabezado
+      var caja = form.getBoundingClientRect();
+      if (caja.top < techo + 12 || caja.bottom > window.innerHeight - 12) {
+        window.scrollBy({ top: caja.top - techo - 16, behavior: reduce.matches ? 'auto' : 'smooth' });
+      }
+    };
+
+    var envia = function () {
+      var necesita = marcados('necesita').map(function (v) { return v === 'Otro' ? 'Otro: ' + valor('otro') : v; });
       var texto = [
         'Hola, vi su página y quiero cotizar.',
-        'Empresa: ' + form.elements.empresa.value.trim(),
-        'Empleados: ' + empleados(),
-        'Necesito: ' + form.elements.necesita.value.trim(),
-        'Ciudad: ' + form.elements.ciudad.value.trim(),
-        'Correo: ' + form.elements.correo.value.trim()
+        'Necesito: ' + necesita.join(', '),
+        'Empleados: ' + marcados('empleados')[0],
+        'Empresa: ' + (valor('empresa') || SIN_DATO),
+        'Ciudad: ' + (valor('ciudad') || SIN_DATO),
+        'Correo: ' + valor('correo')
       ].join('\n');
       var url = WA + encodeURIComponent(texto);
       var w = window.open(url, '_blank');
-      if (w) w.opener = null; else window.location.href = url;
+      if (w) { w.opener = null; listo.hidden = false; } else window.location.href = url;
+    };
+
+    // "Siguiente" es el botón de envío: así Enter en un campo también avanza
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      limpia();
+      var paso = pasos[actual];
+      var f = falta(paso);
+      if (f) {
+        if (f.grupo) paso.classList.add('is-mal');
+        else { f.foco.classList.add('is-mal'); f.foco.setAttribute('aria-invalid', 'true'); }
+        avisoForm.textContent = f.texto;
+        avisoForm.hidden = false;
+        f.foco.focus();
+        return;
+      }
+      if (actual < pasos.length - 1) muestra(actual + 1, 1); else envia();
     });
+    atras.addEventListener('click', function () { if (actual > 0) muestra(actual - 1, -1); });
+    omitir.addEventListener('click', function () {
+      form.elements.empresa.value = '';
+      form.elements.ciudad.value = '';
+      muestra(actual + 1, 1);
+    });
+    otro.addEventListener('change', function () {
+      cajaOtro.hidden = !otro.checked;
+      if (otro.checked) form.elements.otro.focus();
+    });
+    form.addEventListener('input', limpia);
+    form.addEventListener('change', limpia);
+
+    // el navegador puede devolver marcada la casilla «Otro» al recargar o al volver atrás
+    var sincroniza = function () { cajaOtro.hidden = !otro.checked; };
+    window.addEventListener('pageshow', sincroniza);
+    sincroniza();
+    muestra(0, 0);
   }
 
   /* ---------- Botones que bajan al formulario ----------
