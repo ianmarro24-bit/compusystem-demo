@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/landing.css?v=27">
+  <link rel="stylesheet" href="assets/css/landing.css?v=28">
 
   <!-- Marca que hay JavaScript (apariciones al bajar, menú, barra de WhatsApp).
        Si el archivo no llega a cargar, se quita la marca y todo queda visible. -->
@@ -429,8 +429,8 @@
           <h2 class="h2 h2--xl" id="t-contacto">Cuéntanos de tu empresa</h2>
           <p class="lead">Atendemos a empresas, no a particulares. Son cuatro preguntas y un asesor te cotiza por WhatsApp.</p>
 
-          <!-- Formulario por pasos: 1) qué necesitas, 2) empleados, 3) empresa y ciudad (opcionales),
-               4) correo. landing.js muestra un paso a la vez; al final arma el mensaje y abre WhatsApp. -->
+          <!-- Formulario por pasos: 1) qué necesitas, 2) empleados (opcional), 3) empresa y ciudad
+               (opcionales), 4) correo. Los pasos 2 y 3 se pueden saltar con "Prefiero no decirlo". landing.js muestra un paso a la vez; al final arma el mensaje y abre WhatsApp. -->
           <form class="form" id="form-empresa" action="#contacto" novalidate aria-labelledby="form-titulo">
             <!-- Encabezado del recuadro: dice que es un formulario y enseña los cuatro pasos.
                  La lista es solo visual; a quien usa lector de pantalla le habla "Paso 1 de 4". -->
@@ -469,6 +469,7 @@
 
             <fieldset class="paso" data-paso="empleados" hidden>
               <legend tabindex="-1">¿Cuántos empleados tiene tu empresa?</legend>
+              <p class="paso__nota">Es opcional.</p>
               <div class="ops">
                 <label class="op"><input type="radio" name="empleados" value="Menos de 50"><span>Menos de 50</span></label>
                 <label class="op"><input type="radio" name="empleados" value="50 a 199"><span>50 a 199</span></label>
@@ -587,8 +588,8 @@
 
   <div class="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/landing.js?v=27" defer></script>
-  <script src="assets/js/formas.js?v=27" defer></script>
-  <script src="assets/js/figura.js?v=27" defer></script>
+  <script src="assets/js/landing.js?v=28" defer></script>
+  <script src="assets/js/formas.js?v=28" defer></script>
+  <script src="assets/js/figura.js?v=28" defer></script>
 </body>
 </html>

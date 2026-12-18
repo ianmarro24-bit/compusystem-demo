@@ -516,7 +516,7 @@
   });
 
   /* ---------- Formulario de empresa, por pasos ----------
-     Cuatro pasos: qué necesitas, empleados, empresa y ciudad (opcionales) y correo. Se ve uno
+     Cuatro pasos: qué necesitas, empleados (opcional), empresa y ciudad (opcionales) y correo. Se ve uno
      a la vez. No manda nada a un servidor: al final arma el mensaje y abre WhatsApp con el
      texto ya escrito. Si a un paso le falta algo, lo dice y no avanza. */
   var WA = 'https://wa.me/526862141824?text=';
@@ -549,8 +549,6 @@
       if (cual === 'necesita') {
         if (!marcados('necesita').length) return { texto: 'Elige al menos una opción.', foco: paso.querySelector('input'), grupo: true };
         if (otro.checked && !valor('otro')) return { texto: 'Escribe qué buscas.', foco: form.elements.otro };
-      } else if (cual === 'empleados') {
-        if (!marcados('empleados').length) return { texto: 'Elige cuántos empleados tiene.', foco: paso.querySelector('input'), grupo: true };
       } else if (cual === 'correo') {
         if (!esCorreo(valor('correo'))) return { texto: 'Escribe un correo válido.', foco: form.elements.correo };
       }
@@ -580,7 +578,8 @@
         m.classList.toggle('is-aqui', k === i);
       });
       atras.hidden = i === 0;
-      omitir.hidden = paso.getAttribute('data-paso') !== 'empresa';
+      // empleados y empresa son opcionales: los dos llevan «Prefiero no decirlo»
+      omitir.hidden = ['empleados', 'empresa'].indexOf(paso.getAttribute('data-paso')) < 0;
       sigTexto.textContent = ultimo ? 'Enviar por WhatsApp' : 'Siguiente';
       if (ultimo) sigIcono.removeAttribute('hidden'); else sigIcono.setAttribute('hidden', '');
       if (!dir) return;
@@ -603,7 +602,7 @@
       var texto = [
         'Hola, vi su página y quiero cotizar.',
         'Necesito: ' + necesita.join(', '),
-        'Empleados: ' + marcados('empleados')[0],
+        'Empleados: ' + (marcados('empleados')[0] || SIN_DATO),
         'Empresa: ' + (valor('empresa') || SIN_DATO),
         'Ciudad: ' + (valor('ciudad') || SIN_DATO),
         'Correo: ' + valor('correo')
@@ -630,10 +629,21 @@
       if (actual < pasos.length - 1) muestra(actual + 1, 1); else envia();
     });
     atras.addEventListener('click', function () { if (actual > 0) muestra(actual - 1, -1); });
+    // «Prefiero no decirlo» borra lo que hubiera en el paso a la vista y sigue al siguiente
+    // El botón sale en dos pasos seguidos y en el mismo lugar: un doble clic no debe saltar dos.
+    var ultimoOmitir = 0;
     omitir.addEventListener('click', function () {
-      form.elements.empresa.value = '';
-      form.elements.ciudad.value = '';
-      muestra(actual + 1, 1);
+      var ahora = Date.now();
+      if (ahora - ultimoOmitir < 500) return;
+      ultimoOmitir = ahora;
+      var cual = pasos[actual].getAttribute('data-paso');
+      if (cual === 'empleados') {
+        Array.prototype.forEach.call(form.querySelectorAll('input[name="empleados"]'), function (c) { c.checked = false; });
+      } else if (cual === 'empresa') {
+        form.elements.empresa.value = '';
+        form.elements.ciudad.value = '';
+      }
+      if (actual < pasos.length - 1) muestra(actual + 1, 1);
     });
     otro.addEventListener('change', function () {
       cajaOtro.hidden = !otro.checked;
