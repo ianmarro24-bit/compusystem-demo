@@ -135,6 +135,8 @@ button { font: inherit; color: inherit; }
 }
 .h2--xl { font-size: clamp(2.5rem, 1.6rem + 3.9vw, 4rem); }
 .h2--xl::after { display: none; }
+/* El título del formulario sí lleva la barra naranja, como los demás títulos */
+.contact__main .h2--xl::after { display: block; }
 
 .lead { max-width: 32em; font-size: 1.125rem; font-weight: 300; line-height: 1.55; color: var(--text); }
 .lead .link { font-weight: 600; }
@@ -534,7 +536,7 @@ html:not(.js) .nav__toggle { display: none; }
 }
 /* La solución a la que se llegó desde la lista de problemas queda marcada */
 .fix:target .fix__r, .fix.is-aqui .fix__r { background: var(--blue-ink); }
-.fix, #contacto { outline: 0; }
+.fix, #contacto, section[tabindex="-1"] { outline: 0; }
 .fix__r { transition: background-color 260ms ease; }
 @media (min-width: 1000px) {
   .fixes { margin-top: 56px; }
@@ -679,18 +681,43 @@ html:not(.js) .nav__toggle { display: none; }
 
 /* Formulario de empresa, por pasos: landing.js muestra un paso a la vez y al final abre
    WhatsApp con el mensaje armado. Los campos llevan ancho fijo al 100%: Safari les da un
-   ancho propio que ensancha la página si se les deja. */
-.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; width: 100%; max-width: 620px; margin-top: 8px; }
+   ancho propio que ensancha la página si se les deja.
+   Va en su propio recuadro, con encabezado azul y los cuatro pasos a la vista, para que se
+   lea como formulario desde lejos. En teléfono el encabezado azul llega a las orillas del
+   panel y los campos siguen sobre blanco (así no pierden ancho); desde 768 px el formulario
+   lleva su marco y su fondo. */
+.form {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  align-self: stretch; margin: 8px -24px 0;
+}
 /* img, svg y los pasos tienen display propio: sin esto el atributo hidden no los esconde */
 .form [hidden] { display: none !important; }
 
-.form__avance { display: grid; gap: 10px; }
-.form__cuenta { margin: 0; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.form__barra { height: 3px; background: var(--line); overflow: hidden; }
-.form__barra span {
-  display: block; height: 100%; background: var(--navy-2);
-  transform-origin: 0 50%; transform: scaleX(0.25);
-  transition: transform 320ms var(--ease-out);
+.form__cab {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 14px 16px;
+  padding: 16px 24px 0; background: var(--navy-2); color: #fff;
+}
+.form__titulo { margin: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; }
+.form__cuenta { margin: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.3; color: #c9d5e8; white-space: nowrap; }
+/* Los cuatro pasos: la raya de arriba se pinta de naranja en los que ya pasaron y en el actual */
+.form__pasos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.form__pasos li {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 9px 0 13px;
+  border-top: 3px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.8125rem; font-weight: 600; line-height: 1.25; color: rgba(255, 255, 255, 0.64);
+  transition: border-color 240ms ease, color 240ms ease;
+}
+.form__pasos b { font-weight: 700; }
+.form__pasos span { display: none; }
+.form__pasos li.is-hecho { border-top-color: var(--orange); color: rgba(255, 255, 255, 0.84); }
+.form__pasos li.is-aqui { border-top-color: var(--orange); color: #fff; }
+@media (min-width: 600px) { .form__pasos span { display: inline; } }
+
+.form__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 24px 0; }
+@media (min-width: 768px) {
+  .form { margin-inline: 0; max-width: 640px; background: var(--soft); border: 1.5px solid var(--navy-2); }
+  .form__cab { padding: 18px 28px 0; }
+  .form__cuerpo { padding: 28px 28px 32px; }
 }
 
 .paso { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -698,7 +725,8 @@ html:not(.js) .nav__toggle { display: none; }
 .paso__nota { margin: -8px 0 16px; font-size: 0.9375rem; line-height: 1.4; color: var(--muted); }
 .paso__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .paso__otro { margin-top: 18px; }
-@media (min-width: 600px) { .paso__in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+/* align-items: end: si una etiqueta se parte en dos renglones, los dos campos siguen parejos */
+@media (min-width: 600px) { .paso__in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: end; } }
 
 .campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .campo label { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
@@ -716,12 +744,24 @@ html:not(.js) .nav__toggle { display: none; }
 .op { position: relative; display: block; }
 .op input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .op span {
-  display: flex; align-items: center; min-height: 46px; padding: 8px 16px;
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 16px 8px 14px;
   font-size: 0.9375rem; font-weight: 600; line-height: 1.2; color: var(--ink);
   background: #fff; border: 1.5px solid #8490a1; border-radius: 2px;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
+/* Cada opción lleva su casilla (cuadrada si se pueden elegir varias, redonda si es una sola) */
+.op span::before {
+  content: ""; flex: none; width: 18px; height: 18px;
+  background: #fff; border: 1.5px solid #8490a1; border-radius: 2px;
+  transition: border-color 160ms ease;
+}
+.op input[type="radio"] + span::before { border-radius: 50%; }
 .op input:checked + span { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+.op input:checked + span::before {
+  border-color: #fff;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3l2.5 2.5 5.1-5.4' fill='none' stroke='%2316294a' stroke-width='2'/%3E%3C/svg%3E") 50% 50% / 12px 12px no-repeat;
+}
+.op input[type="radio"]:checked + span::before { background: radial-gradient(circle, var(--navy-2) 0 4px, #fff 4.6px); }
 .op input:focus-visible + span { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
 /* Con colores forzados (alto contraste) el fondo no distingue la opción elegida */
 @media (forced-colors: active) {
@@ -761,9 +801,16 @@ html:not(.js) .form { display: none; }
   font-size: clamp(1.0625rem, 4.6vw, 1.3125rem); font-weight: 600; line-height: 1.3; color: var(--ink);
   text-decoration: none; overflow-wrap: anywhere;
 }
+/* Los correos son una sola palabra larga: la letra se ajusta para que quepan en un renglón */
+.tile__v--correo { font-size: clamp(0.8125rem, 4.1vw, 1.125rem); }
 .tile__v--sm { font-size: 1.0625rem; font-weight: 400; line-height: 1.5; color: var(--text); }
 .tile__v--sm::first-line { font-weight: 600; color: var(--ink); }
 .tile .link { margin-top: 4px; font-size: 0.9375rem; }
+/* Un renglón por dato (hay dos teléfonos y dos correos): el dato y su botón de copiar */
+.tile__fila { display: grid; justify-items: start; gap: 6px; width: 100%; min-width: 0; }
+.tile__fila + .tile__fila { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.tile__dato { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.tile__nota { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
 
 .copy {
   margin-top: 4px; min-height: 36px; padding: 0 12px;
@@ -779,7 +826,16 @@ html:not(.js) .form { display: none; }
 }
 @media (min-width: 1000px) {
   .contact { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .contact__main { justify-content: center; padding: 64px; }
+  .contact__main { justify-content: center; padding: 56px; }
+  /* Los datos de contacto acompañan al formulario: se quedan a la vista, bajo el encabezado,
+     mientras se recorre el panel, y al final del panel siguen con la página */
+  .contact { align-items: start; }
+  .contact__list { position: sticky; top: calc(var(--nav-h) + 24px); }
+}
+/* Recién formadas las dos columnas el panel es angosto: con menos margen caben los nombres
+   de los pasos y las etiquetas de los campos en un renglón */
+@media (min-width: 1000px) and (max-width: 1099.98px) {
+  .contact__main { padding: 40px; }
 }
 @media (hover: hover) and (pointer: fine) {
   a.tile__v:hover { color: var(--blue-ink); }
@@ -880,6 +936,6 @@ html:not(.js) .form { display: none; }
   .menu.is-open nav a, .menu.is-open .menu__cta,
   .pain__go svg, .fix__t, .fix__d, .fix__r, .js .pain__sol, .js .is-open > .pain__sol,
   .pain__caja, .is-open > .pain__sol .pain__caja,
-  .campo input, .op span, .form__barra span { transition: none; }
+  .campo input, .op span, .op span::before, .form__pasos li { transition: none; }
   .pain.is-yendo .pain__go svg { animation: none; }
 }

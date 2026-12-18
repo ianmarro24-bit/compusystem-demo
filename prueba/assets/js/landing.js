@@ -256,10 +256,28 @@
       var desde = window.pageYOffset;
       var tramo = destino - desde;
       if (reduce.matches || Math.abs(tramo) < 2) { window.scrollTo(0, destino); if (alLlegar) alLlegar(); return; }
-      var dura = Math.max(520, Math.min(900, 420 + Math.abs(tramo) * 0.45));
+      var dura = Math.max(520, Math.min(1100, 420 + Math.abs(tramo) * 0.45));
       var t0 = performance.now();
       var eventos = ['wheel', 'touchstart', 'keydown', 'mousedown'];
-      var corta = function () { cancelAnimationFrame(deslizando); soltar(); };
+      // Rueda, dedo, ratón y teclas de desplazamiento sueltan la página donde va. Con otra
+      // tecla (Tab, por ejemplo) el viaje termina de una vez, para que el teclado siga desde
+      // el destino; un modificador solo (Shift, Ctrl…) no cambia nada.
+      var MUEVEN = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar'];
+      var SOLAS = ['Shift', 'Control', 'Alt', 'Meta'];
+      var corta = function (e) {
+        if (e && e.type === 'keydown') {
+          if (SOLAS.indexOf(e.key) >= 0) return;
+          if (MUEVEN.indexOf(e.key) < 0) {
+            cancelAnimationFrame(deslizando);
+            soltar();
+            window.scrollTo(0, destino);
+            if (alLlegar) alLlegar();
+            return;
+          }
+        }
+        cancelAnimationFrame(deslizando);
+        soltar();
+      };
       soltar = function () {
         eventos.forEach(function (ev) { window.removeEventListener(ev, corta); });
         soltar = function () {};
@@ -334,7 +352,7 @@
       a.addEventListener('click', function (e) {
         if (!angosto.matches) return;
         e.preventDefault();
-        location.hash = '#problema';
+        if (typeof irASeccion === 'function') irASeccion('problema'); else location.hash = '#problema';
       });
     });
   }
@@ -508,7 +526,7 @@
     var avisoForm = document.getElementById('form-aviso');
     var listo = document.getElementById('form-listo');
     var cuenta = document.getElementById('form-cuenta');
-    var avance = form.querySelector('.form__barra span');
+    var marcas = Array.prototype.slice.call(form.querySelectorAll('.form__pasos li'));
     var atras = form.querySelector('.form__atras');
     var omitir = form.querySelector('.form__omitir');
     var sig = form.querySelector('.form__sig');
@@ -557,7 +575,10 @@
       var paso = pasos[i];
       var ultimo = i === pasos.length - 1;
       cuenta.textContent = 'Paso ' + (i + 1) + ' de ' + pasos.length;
-      avance.style.transform = 'scaleX(' + ((i + 1) / pasos.length) + ')';
+      marcas.forEach(function (m, k) {
+        m.classList.toggle('is-hecho', k < i);
+        m.classList.toggle('is-aqui', k === i);
+      });
       atras.hidden = i === 0;
       omitir.hidden = paso.getAttribute('data-paso') !== 'empresa';
       sigTexto.textContent = ultimo ? 'Enviar por WhatsApp' : 'Siguiente';
@@ -628,26 +649,45 @@
     muestra(0, 0);
   }
 
-  /* ---------- Botones que bajan al formulario ----------
-     Los botones de WhatsApp de la página llevan primero al formulario. Se desliza igual que
-     las flechas de los problemas; sin ese deslizamiento queda el salto normal del enlace. */
-  var contacto = document.getElementById('contacto');
-  if (contacto) {
-    cada('a[href="#contacto"]', function (a) {
-      a.addEventListener('click', function (e) {
-        if (typeof deslizaA !== 'function') return;
-        e.preventDefault();
-        var cab = document.querySelector('header');
-        var techo = cab ? cab.getBoundingClientRect().bottom : 0;
-        var tope = document.documentElement.scrollHeight - window.innerHeight;
-        var destino = window.pageYOffset + contacto.getBoundingClientRect().top - techo;
-        deslizaA(Math.max(0, Math.min(tope, Math.round(destino))), function () {
-          contacto.setAttribute('tabindex', '-1');
-          contacto.focus({ preventScroll: true });
-        });
-      });
+  /* ---------- Enlaces a secciones: la página se desliza ----------
+     El menú, el logo y los botones que llevan al formulario deslizan la página en vez de
+     saltar, igual que las flechas de los problemas. Sin ese deslizamiento (o con movimiento
+     reducido) queda el salto normal. La sección se anota en la dirección y, al llegar, el
+     teclado sigue desde ahí, como con un enlace normal. */
+  var SECCIONES = ['inicio', 'que-vendemos', 'testimonios', 'problema', 'soluciones', 'preguntas', 'contacto'];
+  var irASeccion = function (id) {
+    var sec = document.getElementById(id);
+    if (!sec || typeof deslizaA !== 'function') return false;
+    var altura = function () {
+      if (id === 'inicio') return 0;
+      var cab = document.querySelector('header');
+      var techo = cab ? cab.getBoundingClientRect().bottom : 0;
+      // Al formulario se llega con su título arriba, para que el recuadro quede a la vista
+      var titulo = id === 'contacto' ? document.getElementById('t-contacto') : null;
+      var arriba = titulo ? titulo.getBoundingClientRect().top - 24 : sec.getBoundingClientRect().top;
+      var tope = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.max(0, Math.min(tope, Math.round(window.pageYOffset + arriba - techo)));
+    };
+    // La dirección se anota antes de moverse: así «atrás» regresa a donde estaba la página
+    if (window.history && history.pushState && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+    deslizaA(altura(), function () {
+      // si algo cambió de tamaño en el camino, se corrige al llegar
+      var fin = altura();
+      if (Math.abs(window.pageYOffset - fin) > 2) window.scrollTo(0, fin);
+      sec.setAttribute('tabindex', '-1');
+      sec.focus({ preventScroll: true });
     });
-  }
+    return true;
+  };
+  cada('a[href^="#"]', function (a) {
+    var id = a.getAttribute('href').slice(1);
+    if (SECCIONES.indexOf(id) < 0) return;
+    a.addEventListener('click', function (e) {
+      // otro manejador ya lo atendió, o se pidió abrir en otra pestaña
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (irASeccion(id)) e.preventDefault();
+    });
+  });
 
   /* ---------- Copiar teléfono y correo ---------- */
   var aviso = document.querySelector('.toast');

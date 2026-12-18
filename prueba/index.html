@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/landing.css?v=26">
+  <link rel="stylesheet" href="assets/css/landing.css?v=27">
 
   <!-- Marca que hay JavaScript (apariciones al bajar, menú, barra de WhatsApp).
        Si el archivo no llega a cargar, se quita la marca y todo queda visible. -->
@@ -431,11 +431,21 @@
 
           <!-- Formulario por pasos: 1) qué necesitas, 2) empleados, 3) empresa y ciudad (opcionales),
                4) correo. landing.js muestra un paso a la vez; al final arma el mensaje y abre WhatsApp. -->
-          <form class="form" id="form-empresa" action="#contacto" novalidate>
-            <div class="form__avance">
+          <form class="form" id="form-empresa" action="#contacto" novalidate aria-labelledby="form-titulo">
+            <!-- Encabezado del recuadro: dice que es un formulario y enseña los cuatro pasos.
+                 La lista es solo visual; a quien usa lector de pantalla le habla "Paso 1 de 4". -->
+            <div class="form__cab">
+              <p class="form__titulo" id="form-titulo">Formulario de cotización</p>
               <p class="form__cuenta" id="form-cuenta" aria-live="polite">Paso 1 de 4</p>
-              <div class="form__barra" aria-hidden="true"><span></span></div>
+              <ol class="form__pasos" aria-hidden="true">
+                <li><b>1</b><span>Necesidad</span></li>
+                <li><b>2</b><span>Empleados</span></li>
+                <li><b>3</b><span>Empresa</span></li>
+                <li><b>4</b><span>Correo</span></li>
+              </ol>
             </div>
+
+            <div class="form__cuerpo">
 
             <fieldset class="paso" data-paso="necesita">
               <legend tabindex="-1">¿Qué necesitas?</legend>
@@ -502,6 +512,7 @@
               <button class="form__liga form__omitir" type="button" hidden>Prefiero no decirlo</button>
               <button class="form__liga form__atras" type="button" hidden>Atrás</button>
             </div>
+            </div>
           </form>
           <p class="lead form__sinjs"><a class="link" href="https://wa.me/526862141824?text=Hola%2C%20vi%20su%20p%C3%A1gina%20y%20quiero%20cotizar%20para%20mi%20empresa." target="_blank" rel="noopener">Abrir WhatsApp</a></p>
         </div>
@@ -509,13 +520,28 @@
         <ul class="contact__list">
           <li class="tile">
             <span class="tile__k">Teléfono</span>
-            <a class="tile__v" href="tel:+526865118826">(686) 511-88-26</a>
-            <button class="copy" type="button" data-copy="6865118826" data-ok="Teléfono copiado" hidden>Copiar</button>
+            <div class="tile__fila">
+              <a class="tile__v" href="tel:+526865118826">(686) 511-88-26</a>
+              <button class="copy" type="button" data-copy="6865118826" data-ok="Teléfono copiado" aria-label="Copiar (686) 511-88-26" hidden>Copiar</button>
+            </div>
+            <div class="tile__fila">
+              <span class="tile__dato">
+                <a class="tile__v" href="tel:+526862141824">(686) 214-18-24</a>
+                <span class="tile__nota">WhatsApp</span>
+              </span>
+              <button class="copy" type="button" data-copy="6862141824" data-ok="Teléfono copiado" aria-label="Copiar (686) 214-18-24" hidden>Copiar</button>
+            </div>
           </li>
           <li class="tile">
             <span class="tile__k">Correo</span>
-            <a class="tile__v" href="mailto:ventas@compusystemmx.com">ventas@compusystemmx.com</a>
-            <button class="copy" type="button" data-copy="ventas@compusystemmx.com" data-ok="Correo copiado" hidden>Copiar</button>
+            <div class="tile__fila">
+              <a class="tile__v tile__v--correo" href="mailto:ventas@compusystemmx.com">ventas@compusystemmx.com</a>
+              <button class="copy" type="button" data-copy="ventas@compusystemmx.com" data-ok="Correo copiado" aria-label="Copiar ventas@compusystemmx.com" hidden>Copiar</button>
+            </div>
+            <div class="tile__fila">
+              <a class="tile__v tile__v--correo" href="mailto:ventas2@compusystemmx.com">ventas2@compusystemmx.com</a>
+              <button class="copy" type="button" data-copy="ventas2@compusystemmx.com" data-ok="Correo copiado" aria-label="Copiar ventas2@compusystemmx.com" hidden>Copiar</button>
+            </div>
           </li>
           <li class="tile">
             <span class="tile__k">Oficina</span>
@@ -561,8 +587,8 @@
 
   <div class="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/landing.js?v=26" defer></script>
-  <script src="assets/js/formas.js?v=26" defer></script>
-  <script src="assets/js/figura.js?v=26" defer></script>
+  <script src="assets/js/landing.js?v=27" defer></script>
+  <script src="assets/js/formas.js?v=27" defer></script>
+  <script src="assets/js/figura.js?v=27" defer></script>
 </body>
 </html>
